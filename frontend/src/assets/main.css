@@ -1,0 +1,30 @@
+:root {
+  --mp-bg: #f8fafc;
+  --mp-surface: #ffffff;
+  --mp-border: #e2e8f0;
+  --mp-text: #0f172a;
+  --mp-muted: #475569;
+  --mp-primary: #15803d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--mp-bg);
+  color: var(--mp-text);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

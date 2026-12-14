@@ -1,0 +1,285 @@
+{
+  "scope": "full_public_feed_11992_unique",
+  "total_products_evaluated": 11992,
+  "live_go_search_api_status": "blocked_401_unauthorized_without_session_token",
+  "queries": [
+    {
+      "query": "sữa",
+      "exact_substring_count": 1252,
+      "all_tokens_diacritic_count": 1252,
+      "all_tokens_folded_count": 1269,
+      "dairy_category_only_count": 599,
+      "carton_package_count": 38,
+      "sample_matches": [
+        {
+          "id": "2315244",
+          "title": "Bánh xốp phủ socola sữa Nestle Kitkat phiên bản Tết 102g",
+          "price": 65000,
+          "google_product_category": "922"
+        },
+        {
+          "id": "2315251",
+          "title": "Bánh xốp phủ socola sữa Nestle Kitkat phiên bản Tết 150g",
+          "price": 71500,
+          "google_product_category": "922"
+        },
+        {
+          "id": "2315243",
+          "title": "Socola sữa Popit phiên bản Tết hộp 90.1g",
+          "price": 22500,
+          "google_product_category": "922"
+        },
+        {
+          "id": "64230",
+          "title": "Sữa đặc Ngôi Sao Phương Nam xanh lá hộp giấy 1284g",
+          "price": 65000,
+          "google_product_category": "922"
+        },
+        {
+          "id": "225069",
+          "title": "Sữa chua Dalatmilk có đường 500g",
+          "price": 36900,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "sữa tươi",
+      "exact_substring_count": 81,
+      "all_tokens_diacritic_count": 86,
+      "all_tokens_folded_count": 87,
+      "dairy_category_only_count": 77,
+      "carton_package_count": 1,
+      "sample_matches": [
+        {
+          "id": "2483",
+          "title": "Sữa tươi Cô Gái Hà Lan có đường hộp 965ml",
+          "price": 29400,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "2485",
+          "title": "Sữa tươi Cô Gái Hà Lan không đường hộp 965ml",
+          "price": 29400,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "370842",
+          "title": "Bánh bao Thọ Phát sữa tươi lá dứa 200g",
+          "price": 18500,
+          "google_product_category": "4248"
+        },
+        {
+          "id": "756900",
+          "title": "Lô 4 sữa tươi tiệt trùng Dalatmilk ít đường hộp 110ml",
+          "price": 23500,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "892001",
+          "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "sữa tươi thùng",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 1,
+      "all_tokens_folded_count": 1,
+      "dairy_category_only_count": 1,
+      "carton_package_count": 1,
+      "sample_matches": [
+        {
+          "id": "892001",
+          "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "thùng sữa",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 38,
+      "all_tokens_folded_count": 38,
+      "dairy_category_only_count": 33,
+      "carton_package_count": 38,
+      "sample_matches": [
+        {
+          "id": "259125",
+          "title": "Thùng 12 sữa Abbott Grow Gold hương vani hộp 180ml x 4",
+          "price": 914000,
+          "google_product_category": "432"
+        },
+        {
+          "id": "892001",
+          "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1107858",
+          "title": "Thùng 12 lốc 4 Sữa Dalatmilk không đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1107857",
+          "title": "Thùng 12 lốc 4 sữa Dalatmilk có đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "2443537",
+          "title": "Thùng 48 sữa NutiMilk có đường 110ml",
+          "price": 279000,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "sữa tươi không đường",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 10,
+      "all_tokens_folded_count": 10,
+      "dairy_category_only_count": 10,
+      "carton_package_count": 0,
+      "sample_matches": [
+        {
+          "id": "2485",
+          "title": "Sữa tươi Cô Gái Hà Lan không đường hộp 965ml",
+          "price": 29400,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "64762",
+          "title": "Lô 4 sữa tươi organic Vinamilk 100% khôngđường 180ml",
+          "price": 49000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1357745",
+          "title": "Lô 4 sữa tươi tiệt trùng Vinamilk không đường hộp 110ml",
+          "price": 21000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1933330",
+          "title": "Lô 4 sữa tươi tiệt trùng NutiMilk không đường hộp 180ml",
+          "price": 34700,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1045268",
+          "title": "Sữa tươi nguyên chất Vinamilk Green Farm không đường 1 lít",
+          "price": 44800,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "sữa tươi 180ml",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 23,
+      "all_tokens_folded_count": 24,
+      "dairy_category_only_count": 23,
+      "carton_package_count": 1,
+      "sample_matches": [
+        {
+          "id": "892001",
+          "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+          "price": 407000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1302541",
+          "title": "Lốc 4 Sữa non tươi Meta Fresh ít đường 180ml",
+          "price": 39500,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1163124",
+          "title": "Lốc 4 hộp sữa tươi trái cây Nuvi vị cam 180ml",
+          "price": 27700,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1179692",
+          "title": "Lô 4 sữa tươi Kun 100% có đường hộp 180ml",
+          "price": 35000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1163195",
+          "title": "Lốc 4 sữa tươi trái cây Nuvi hương nho hộp 180ml",
+          "price": 23200,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "thùng sữa Vinamilk",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 3,
+      "all_tokens_folded_count": 3,
+      "dairy_category_only_count": 3,
+      "carton_package_count": 3,
+      "sample_matches": [
+        {
+          "id": "2152599",
+          "title": "Thùng 12 lô 4 Sữa Vinamilk Green Farm 100% rất ít đường 180ml",
+          "price": 483000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "2152644",
+          "title": "Thùng 12 lô 4 sữa Vinamilk Green Farm 100% không đường 180ml",
+          "price": 483000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "2152685",
+          "title": "Thùng 12 lô 4 sữa Vinamilk Green Farm 100% có đường 180ml",
+          "price": 483000,
+          "google_product_category": "4258"
+        }
+      ]
+    },
+    {
+      "query": "thùng sữa TH true MILK",
+      "exact_substring_count": 0,
+      "all_tokens_diacritic_count": 4,
+      "all_tokens_folded_count": 4,
+      "dairy_category_only_count": 3,
+      "carton_package_count": 4,
+      "sample_matches": [
+        {
+          "id": "586738",
+          "title": "Thùng 48 sữa bịch TH true Milk ít đường 220ml",
+          "price": 446000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "586737",
+          "title": "Thùng 48 sữa bịch TH true Milk nguyên chất 220ml",
+          "price": 446000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "586739",
+          "title": "Thùng 48 bịch sữa TH true Milk có đường 220ml",
+          "price": 446000,
+          "google_product_category": "4258"
+        },
+        {
+          "id": "1107805",
+          "title": "Thùng 24 chai sữa trái cây TH True Juice Milk dâu 300ml",
+          "price": 216000,
+          "google_product_category": "423"
+        }
+      ]
+    }
+  ]
+}

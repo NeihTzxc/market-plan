@@ -1,0 +1,82 @@
+{
+  "fixture_type": "synthetic",
+  "description": "Covers valid carton/multipack items, missing optional fields, duplicate IDs, conflicting duplicate prices, and unknown availability.",
+  "products": [
+    {
+      "id": "892001",
+      "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+      "brand": "Dalat Milk (Việt Nam)",
+      "gtin": "8938503131923",
+      "price": 407000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "link": "https://example.invalid/product/dalatmilk-carton-892001",
+      "image_link": "https://example.invalid/images/892001.png",
+      "availability_local_inventory": "in_stock"
+    },
+    {
+      "id": "892002",
+      "title": "Lốc 4 sữa tươi tiệt trùng Dalatmilk không đường 180ml",
+      "brand": "Dalat Milk (Việt Nam)",
+      "gtin": "8938503131930",
+      "price": 34300,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "link": "https://example.invalid/product/dalatmilk-pack-892002",
+      "image_link": null,
+      "availability_local_inventory": "in_stock"
+    },
+    {
+      "id": "900001",
+      "title": "Sữa bịch TH true Milk nguyên chất 220ml",
+      "brand": null,
+      "gtin": null,
+      "price": null,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "link": null,
+      "image_link": null,
+      "availability_local_inventory": null
+    },
+    {
+      "id": "900002",
+      "title": "Thùng 48 sữa NutiMilk không đường 180ml",
+      "brand": "NutiMilk (Việt Nam)",
+      "gtin": "8935049017346",
+      "price": 412000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "availability_local_inventory": "in_stock"
+    },
+    {
+      "id": "900002",
+      "title": "Thùng 48 sữa NutiMilk không đường 180ml",
+      "brand": "NutiMilk (Việt Nam)",
+      "gtin": "8935049017346",
+      "price": 412000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "availability_local_inventory": "in_stock"
+    },
+    {
+      "id": "900003",
+      "title": "Thùng 12 lô 4 sữa Vinamilk Green Farm 100% không đường 180ml",
+      "brand": "Vinamilk (Việt Nam)",
+      "gtin": "8934673111111",
+      "price": 483000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "availability_local_inventory": "out_of_stock"
+    },
+    {
+      "id": "900003",
+      "title": "Thùng 12 lô 4 sữa Vinamilk Green Farm 100% không đường 180ml",
+      "brand": "Vinamilk (Việt Nam)",
+      "gtin": "8934673111111",
+      "price": 489000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "availability_local_inventory": "in_stock"
+    }
+  ]
+}

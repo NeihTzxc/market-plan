@@ -1,9 +1,11 @@
 from logging.config import fileConfig
+from typing import Any
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import engine_from_config, event, pool
 
 from app.core.config import settings
+from app.database import models as _models  # noqa: F401 - register ORM metadata
 from app.database.base import Base
 from app.database.session import ensure_sqlite_directory
 
@@ -17,6 +19,21 @@ config.set_main_option("sqlalchemy.url", settings.resolved_database_url)
 target_metadata = Base.metadata
 
 
+def include_object(
+    _object: Any,
+    name: str | None,
+    type_: str,
+    _reflected: bool,
+    _compare_to: Any,
+) -> bool:
+    """Exclude SQLite FTS5 virtual table and its shadow tables from autogenerate."""
+    return not (
+        type_ == "table"
+        and name is not None
+        and (name == "products_fts" or name.startswith("products_fts_"))
+    )
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
     url = config.get_main_option("sqlalchemy.url")
@@ -26,6 +43,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         render_as_batch=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -41,11 +59,22 @@ def run_migrations_online() -> None:
         poolclass=pool.NullPool,
     )
 
+    if connectable.dialect.name == "sqlite":
+
+        @event.listens_for(connectable, "connect")
+        def _enable_sqlite_foreign_keys(dbapi_connection: Any, _connection_record: Any) -> None:
+            cursor = dbapi_connection.cursor()
+            try:
+                cursor.execute("PRAGMA foreign_keys=ON")
+            finally:
+                cursor.close()
+
     with connectable.connect() as connection:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
             render_as_batch=True,
+            include_object=include_object,
         )
 
         with context.begin_transaction():

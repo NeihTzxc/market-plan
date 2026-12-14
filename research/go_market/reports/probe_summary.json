@@ -1,0 +1,39 @@
+{
+  "collected_at_utc": "2026-12-11T03:07:23.395161+00:00",
+  "base_url": "https://sieuthi-go.vn",
+  "endpoints_checked": [
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "bytes": 67
+    },
+    {
+      "path": "/api/store-get-list-store",
+      "status": 200,
+      "branches": 45
+    },
+    {
+      "path": "/sitemap/categories.xml",
+      "status": 200,
+      "categories": 28
+    },
+    {
+      "path": "/bang-san-pham/categories/sua-cac-loai/products-sua-cac-loai-1.html",
+      "status": 200
+    },
+    {
+      "path": "/shopping-feed.xml",
+      "status": 200,
+      "bytes": 23329289,
+      "raw_items": 12987,
+      "unique_items": 11992
+    },
+    {
+      "path": "/feeds/local-inventory.xml",
+      "status": 200,
+      "bytes": 2880540,
+      "in_stock_raw_rows": 12427,
+      "out_of_stock_raw_rows": 560
+    }
+  ]
+}

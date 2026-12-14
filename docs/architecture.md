@@ -8,7 +8,7 @@ Because this is a personal shopping planner focused on maintainability, low infr
 
 Key principles:
 
-- **Clear module boundaries:** Business domains (e.g., catalog, pricing, shopping lists, budgets) will live as cohesive packages under `backend/app/modules/` and `frontend/src/modules/`.
+- **Clear module boundaries:** Business domains (e.g., dashboard, providers, categories, catalog, pricing, shopping lists, manual sync, settings) live as cohesive packages under `backend/app/modules/` and `frontend/src/modules/`. Budget management is explicitly excluded in V1.0 (`BD-06`).
 - **Single database, single deployment:** One SQLite database and one FastAPI application keep local development, backups, and self-hosting simple.
 - **No premature distribution:** Microservices, message brokers, and external search engines are intentionally omitted unless concrete scaling bottlenecks prove they are needed.
 
@@ -20,9 +20,9 @@ market-plan/
 │   ├── app/
 │   │   ├── core/         # Configuration (Pydantic Settings) and logging
 │   │   ├── database/     # SQLAlchemy 2.x Base, engine, session, SQLite PRAGMAs
-│   │   ├── modules/      # Future domain modules (products, lists, budgets)
-│   │   ├── providers/    # Future supermarket data provider adapters
-│   │   ├── workers/      # Future background synchronization jobs
+│   │   ├── modules/      # Domain modules (catalog, categories, pricing, shopping, sync, etc.)
+│   │   ├── providers/    # Supermarket provider adapter contracts & fixture-based GO! adapter
+│   │   ├── workers/      # Unused in V1.0 (no scheduled synchronization workers per BD-04)
 │   │   └── main.py       # FastAPI factory, lifespan, middleware, /api/v1 router
 │   ├── migrations/       # Alembic migration scripts
 │   └── tests/            # Pytest test suite
@@ -59,7 +59,7 @@ market-plan/
 
 - Provides a lightweight, mobile-first consumer web interface using Vue 3 Composition API (`<script setup>`) and Vuestic UI components.
 - Communicates exclusively with the backend REST API through a centralized Axios client (`/api/v1`).
-- Delivers an installable Progressive Web App shell via `vite-plugin-pwa` (precaching static UI assets while explicitly excluding `/api/*` from service worker caching so product prices are never served stale by default).
+- Delivers an installable Progressive Web App shell via `vite-plugin-pwa` (precaching static UI assets while explicitly excluding `/api/*` from service worker caching so product prices are never served stale). V1.0 requires online backend connectivity; offline shopping list and checklist support is deferred to V1.1 (`OQ-11`).
 
 ### Reverse Proxy (`deploy/nginx/`)
 
@@ -89,15 +89,15 @@ SQLite is the primary operational database for MarketPlan:
 - **Full-Text Search Readiness:** SQLite's built-in **FTS5** extension is verified at test/runtime and will power fast product search in a future phase without introducing an external search cluster.
 - **Schema Evolution:** Alembic is configured with `render_as_batch=True` to cleanly handle SQLite table alterations (`ALTER TABLE` limitations).
 
-## 6. Future Product Synchronization Workflow
+## 6. Manual Product Synchronization Workflow (`BD-04`)
 
-In later phases, catalog and price updates will run asynchronously via `backend/app/workers/`:
+Catalog and price updates run **exclusively via manual user-initiated synchronization** (`BD-04` — no cron jobs or scheduled background workers in V1.0). Live GO! Vietnam synchronization remains disabled until data usage permission (`OQ-13` / `BLK-01`) is confirmed; development and testing use `FixtureGoMarketProvider`:
 
-1. A scheduled or manually triggered sync job selects an enabled supermarket provider.
-2. The provider fetches catalog updates via `HTTPX` with conservative rate limiting and retries.
-3. Raw payloads are normalized (product name, brand, unit/weight, pack size, category, current price, promotional price).
-4. Normalized records are upserted into SQLite inside transactional batches, recording price changes for historical comparison.
-5. FTS5 search indexes are updated synchronously or via triggers once the product schema is introduced.
+1. The user explicitly triggers a manual sync run (`POST /api/v1/sync/runs`, returning `202 Accepted` for in-process background execution per `TQ-11`), guarded by a SQLite partial-unique-index single-flight lock.
+2. The provider adapter fetches source data outside write transactions (`FixtureGoMarketProvider` in Phase 05–06; live GO! gated by `BLK-01`).
+3. Raw payloads are validated, deduplicated in a row-order-independent manner (`OQ-03`), and normalized deterministically (`TQ-01`).
+4. Valid non-conflicting records are upserted into SQLite inside a single atomic transaction (`TQ-13`), recording observed reference price changes (`BD-05`) and updating the content-storing `products_fts` virtual table in the same transaction (`TQ-14`).
+5. Opportunistic 12-month price-history retention cleanup runs in a separate isolated transaction (`TQ-02`, `TQ-03`).
 
 ## 7. Key Architecture Decisions & Rationale
 

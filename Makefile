@@ -6,7 +6,7 @@ FRONTEND_DIR := frontend
 DOCKER_COMPOSE := docker compose
 DOCKER_COMPOSE_DEV := docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
-.PHONY: help setup dev up up-dev down restart build ps logs migrate test lint format
+.PHONY: help setup dev up up-dev down restart build ps logs migrate seed test lint format
 
 help: ## Show available commands (with [local] or [docker] execution context)
 	@echo "MarketPlan Development Commands"
@@ -48,6 +48,9 @@ logs: ## [docker] Follow logs from Docker Compose services
 
 migrate: ## [local] Apply Alembic database migrations to head
 	cd $(BACKEND_DIR) && uv run alembic upgrade head
+
+seed: ## [local] Run idempotent initial reference data seed (provider, taxonomy, mappings, settings)
+	cd $(BACKEND_DIR) && uv run python -m app.database.seed
 
 test: ## [local] Run backend (pytest) and frontend (vitest) test suites
 	cd $(BACKEND_DIR) && uv run pytest -v

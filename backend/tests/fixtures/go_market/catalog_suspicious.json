@@ -1,0 +1,16 @@
+{
+  "fixture_type": "synthetic",
+  "description": "Suspiciously small feed (< 80% of prior baseline) for Phase 06 TQ-13 testing.",
+  "products": [
+    {
+      "id": "892001",
+      "title": "Thùng 12 lốc 4 sữa tươi tiệt trùng Dalatmilk ít đường 180ml",
+      "brand": "Dalat Milk (Việt Nam)",
+      "gtin": "8938503131923",
+      "price": 407000,
+      "google_product_category": "4258",
+      "store_code": "01907506819954310833",
+      "availability_local_inventory": "in_stock"
+    }
+  ]
+}

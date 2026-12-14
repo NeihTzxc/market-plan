@@ -1,0 +1,1353 @@
+openapi: 3.1.0
+info:
+  title: MarketPlan REST API
+  version: 1.0.0-draft
+  description: >
+    Phase 04 REST API contract draft for MarketPlan (Personal Supermarket Shopping Planner).
+    No authentication in V1.0 (personal trusted network only per BD-02 / NFR-13).
+    Live GO! Vietnam synchronization remains disabled behind SOURCE_USAGE_NOT_AUTHORIZED until OQ-13 is confirmed.
+servers:
+  - url: /api/v1
+    description: Relative API v1 base path (via Nginx reverse proxy or local FastAPI)
+tags:
+  - name: system
+  - name: dashboard
+  - name: providers
+  - name: categories
+  - name: catalog
+  - name: pricing
+  - name: shopping
+  - name: sync
+  - name: settings
+paths:
+  /health:
+    get:
+      tags: [system]
+      summary: Health check (existing Phase 01 endpoint)
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /dashboard:
+    get:
+      tags: [dashboard]
+      summary: Dashboard summary for SCR-01
+      parameters:
+        - name: branch_id
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Dashboard overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /providers:
+    get:
+      tags: [providers]
+      summary: List supermarket providers
+      responses:
+        "200":
+          description: Provider list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Provider" }
+
+  /providers/{provider_id}/branches:
+    get:
+      tags: [providers]
+      summary: List branches for a provider
+      parameters:
+        - name: provider_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: is_active
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Branch list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Branch" }
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /branches/{branch_id}:
+    get:
+      tags: [providers]
+      summary: Get single branch details
+      parameters:
+        - name: branch_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Branch details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Branch" }
+        "404":
+          $ref: "#/components/responses/ErrorResponse"
+
+  /categories:
+    get:
+      tags: [categories]
+      summary: List internal categories (tree or flat)
+      parameters:
+        - name: view
+          in: query
+          schema: { type: string, enum: [tree, flat], default: tree }
+        - name: include_inactive
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Category tree or flat list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CategoryNode" }
+    post:
+      tags: [categories]
+      summary: Create custom internal category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryCreateRequest" }
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryNode" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+  /categories/{category_id}:
+    get:
+      tags: [categories]
+      summary: Get category details and source mappings
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Category details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryNode" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+    patch:
+      tags: [categories]
+      summary: Update category (rename, reorder, reparent, deactivate)
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryUpdateRequest" }
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryNode" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products:
+    get:
+      tags: [catalog]
+      summary: Search, filter, sort, and paginate products
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: category_id
+          in: query
+          schema: { type: integer }
+        - name: brand
+          in: query
+          schema: { type: array, items: { type: string } }
+        - name: package_type
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [carton, pack, box, pouch, bottle, can, jar, bag, cup]
+        - name: package_quantity
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: min_volume_ml
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: max_volume_ml
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: min_weight_g
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: max_weight_g
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: sugar_level
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [no_sugar, low_sugar, sweetened, unsweetened_pure]
+        - name: flavor
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [plain, chocolate, strawberry, vanilla, fruit_other]
+        - name: min_price
+          in: query
+          schema: { type: integer, minimum: 0 }
+        - name: max_price
+          in: query
+          schema: { type: integer, minimum: 0 }
+        - name: availability
+          in: query
+          schema: { type: string, enum: [in_stock, out_of_stock, all], default: all }
+        - name: include_missing
+          in: query
+          schema: { type: boolean, default: false }
+        - name: branch_id
+          in: query
+          schema: { type: integer }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - relevance
+              - name_asc
+              - price_asc
+              - price_desc
+              - unit_price_liter_asc
+              - unit_price_liter_desc
+              - unit_price_kg_asc
+              - unit_price_kg_desc
+              - unit_price_unit_asc
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
+      responses:
+        "200":
+          description: Paginated product catalog
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedProductsResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products/facets:
+    get:
+      tags: [catalog]
+      summary: Facet counts for catalog filtering
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: category_id
+          in: query
+          schema: { type: integer }
+        - name: branch_id
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Available filter facets
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductFacetsResponse" }
+
+  /products/{product_id}:
+    get:
+      tags: [catalog]
+      summary: Get full product details
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: branch_id
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products/{product_id}/category:
+    put:
+      tags: [categories]
+      summary: Manually override product internal category
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_id]
+              properties:
+                category_id: { type: integer }
+      responses:
+        "200":
+          description: Manual category applied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductClassification" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+    delete:
+      tags: [categories]
+      summary: Reset product category to automatic classification (OQ-02)
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reset to automatic classification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProductClassification" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products/{product_id}/price-history:
+    get:
+      tags: [pricing]
+      summary: Get 12-month observed reference price history (OQ-06)
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Price history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PriceHistoryResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products/{product_id}/manual-prices:
+    get:
+      tags: [pricing]
+      summary: List manual branch price overrides for a product
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Manual branch prices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ManualBranchPrice" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /products/{product_id}/manual-prices/{branch_id}:
+    put:
+      tags: [pricing]
+      summary: Create or update manual branch price override
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: branch_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualBranchPriceUpsertRequest" }
+      responses:
+        "200":
+          description: Manual price saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManualBranchPrice" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+    delete:
+      tags: [pricing]
+      summary: Delete manual branch price override
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: branch_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Manual price removed }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists:
+    get:
+      tags: [shopping]
+      summary: List shopping lists
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, DRAFT, SHOPPING, COMPLETED] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
+      responses:
+        "200":
+          description: Paginated shopping lists
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedShoppingListsResponse" }
+    post:
+      tags: [shopping]
+      summary: Create a new DRAFT shopping list
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShoppingListCreateRequest" }
+      responses:
+        "201":
+          description: Shopping list created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}:
+    get:
+      tags: [shopping]
+      summary: Get shopping list details with items and totals
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Shopping list details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+    patch:
+      tags: [shopping]
+      summary: Update shopping list name (DRAFT/SHOPPING) or intended branch (DRAFT only per TQ-09)
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShoppingListUpdateRequest" }
+      responses:
+        "200":
+          description: Shopping list updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+    delete:
+      tags: [shopping]
+      summary: Delete a DRAFT or SHOPPING list (COMPLETED protected)
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/items:
+    post:
+      tags: [shopping]
+      summary: Add catalog or manual item (merges duplicate catalog items per OQ-08)
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShoppingListItemCreateRequest" }
+      responses:
+        "201":
+          description: New item created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListItemUpsertResponse" }
+        "200":
+          description: Existing catalog item quantity incremented (OQ-08)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListItemUpsertResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/items/{item_id}:
+    patch:
+      tags: [shopping]
+      summary: Update item quantity, manual price, or collected status
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: item_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ShoppingListItemUpdateRequest" }
+      responses:
+        "200":
+          description: Item updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListItem" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+    delete:
+      tags: [shopping]
+      summary: Remove item from shopping list
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: item_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204": { description: Item removed }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/start:
+    post:
+      tags: [shopping]
+      summary: Transition DRAFT list to SHOPPING
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Shopping started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/complete:
+    post:
+      tags: [shopping]
+      summary: Complete shopping list (requires confirm_unchecked if unchecked items exist per OQ-09)
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                confirm_unchecked: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Shopping list completed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/duplicate:
+    post:
+      tags: [shopping]
+      summary: Duplicate shopping list into a new DRAFT list
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "201":
+          description: Duplicated list created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/price-refresh/preview:
+    post:
+      tags: [shopping]
+      summary: Preview catalog price updates (skips manually edited items by default per OQ-10)
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Price refresh diff preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PriceRefreshPreviewResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /shopping-lists/{list_id}/price-refresh/apply:
+    post:
+      tags: [shopping]
+      summary: Apply confirmed price refresh using preview_token guard
+      parameters:
+        - name: list_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PriceRefreshApplyRequest" }
+      responses:
+        "200":
+          description: Prices refreshed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ShoppingListDetail" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+
+  /sync/runs:
+    post:
+      tags: [sync]
+      summary: Trigger manual synchronization (gated by OQ-13 in live mode)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider_code]
+              properties:
+                provider_code: { type: string, example: go_market }
+      responses:
+        "202":
+          description: Synchronization started
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SyncRun" }
+        "403": { $ref: "#/components/responses/ErrorResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "409": { $ref: "#/components/responses/ErrorResponse" }
+    get:
+      tags: [sync]
+      summary: List synchronization run history
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        "200":
+          description: Paginated sync runs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedSyncRunsResponse" }
+
+  /sync/runs/{run_id}:
+    get:
+      tags: [sync]
+      summary: Get synchronization run details & live progress
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Sync run details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SyncRun" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /sync/runs/{run_id}/conflicts:
+    get:
+      tags: [sync]
+      summary: List unresolved duplicate conflicts for a sync run (OQ-03)
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        "200":
+          description: Paginated sync conflicts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaginatedSyncConflictsResponse" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  /maintenance/price-history-cleanup:
+    post:
+      tags: [sync]
+      summary: Explicitly run 12-month reference price history cleanup (OQ-06)
+      responses:
+        "200":
+          description: Cleanup summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cutoff_at, deleted_count]
+                properties:
+                  cutoff_at: { type: string, format: date-time }
+                  deleted_count: { type: integer, minimum: 0 }
+
+  /settings:
+    get:
+      tags: [settings]
+      summary: Get personal application settings
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSettings" }
+    patch:
+      tags: [settings]
+      summary: Update personal application settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AppSettingsUpdateRequest" }
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AppSettings" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+        "422": { $ref: "#/components/responses/ErrorResponse" }
+
+components:
+  responses:
+    ErrorResponse:
+      description: Domain or validation error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: [object, "null"] }
+
+    PaginationMeta:
+      type: object
+      required: [page, page_size, total_items, total_pages]
+      properties:
+        page: { type: integer }
+        page_size: { type: integer }
+        total_items: { type: integer }
+        total_pages: { type: integer }
+
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string, example: market-plan }
+        version: { type: string, example: 0.1.0 }
+
+    Provider:
+      type: object
+      required: [id, code, name, base_url, is_active]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        name: { type: string }
+        base_url: { type: string }
+        is_active: { type: boolean }
+
+    Branch:
+      type: object
+      required: [id, provider_id, source_branch_id, name, is_active]
+      properties:
+        id: { type: integer }
+        provider_id: { type: integer }
+        source_branch_id: { type: string }
+        source_site_code: { type: [string, "null"] }
+        name: { type: string }
+        address: { type: [string, "null"] }
+        region_code: { type: [string, "null"] }
+        open_time: { type: [string, "null"] }
+        close_time: { type: [string, "null"] }
+        is_active: { type: boolean }
+
+    CategoryNode:
+      type: object
+      required: [id, code, slug, name, sort_order, is_active, is_system_fallback]
+      properties:
+        id: { type: integer }
+        parent_id: { type: [integer, "null"] }
+        code: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        sort_order: { type: integer }
+        is_active: { type: boolean }
+        is_system_fallback: { type: boolean }
+        product_count: { type: integer }
+        children:
+          type: array
+          items: { $ref: "#/components/schemas/CategoryNode" }
+
+    CategoryCreateRequest:
+      type: object
+      required: [code, slug, name]
+      properties:
+        parent_id: { type: [integer, "null"] }
+        code: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        sort_order: { type: integer, minimum: 0, default: 0 }
+
+    CategoryUpdateRequest:
+      type: object
+      properties:
+        parent_id: { type: [integer, "null"] }
+        name: { type: string }
+        sort_order: { type: integer, minimum: 0 }
+        is_active: { type: boolean }
+
+    ProductClassification:
+      type: object
+      required: [auto_category_id, effective_category_id, is_manual_override]
+      properties:
+        auto_category_id: { type: integer }
+        manual_category_id: { type: [integer, "null"] }
+        effective_category_id: { type: integer }
+        is_manual_override: { type: boolean }
+        source_category_raw: { type: [string, "null"] }
+
+    PriceResolution:
+      type: object
+      required: [effective_price_source, reference_price_scope, is_reference_price_stale, is_manual_price_stale]
+      properties:
+        effective_price_vnd: { type: [integer, "null"] }
+        effective_price_source: { type: string, enum: [manual_branch, reference, unknown] }
+        reference_price_vnd: { type: [integer, "null"] }
+        reference_price_scope: { type: string, enum: [provider_default_feed, branch_verified, unknown] }
+        reference_store_code: { type: [string, "null"] }
+        price_observed_at: { type: [string, "null"], format: date-time }
+        price_changed_at: { type: [string, "null"], format: date-time }
+        is_reference_price_stale: { type: boolean }
+        manual_price_vnd: { type: [integer, "null"] }
+        manual_price_observed_at: { type: [string, "null"], format: date-time }
+        is_manual_price_stale: { type: boolean }
+        price_per_unit_vnd: { type: [integer, "null"] }
+        price_per_liter_vnd: { type: [integer, "null"] }
+        price_per_kg_vnd: { type: [integer, "null"] }
+
+    ProductSummary:
+      type: object
+      required: [id, provider_id, source_product_id, normalized_name, package_type, lifecycle_status, pricing]
+      properties:
+        id: { type: integer }
+        provider_id: { type: integer }
+        source_product_id: { type: string }
+        normalized_name: { type: string }
+        brand_normalized: { type: [string, "null"] }
+        barcode: { type: [string, "null"] }
+        source_image_url: { type: [string, "null"] }
+        effective_category_id: { type: integer }
+        package_type: { type: string }
+        package_quantity: { type: [integer, "null"] }
+        unit_volume_ml: { type: [number, "null"] }
+        unit_weight_g: { type: [number, "null"] }
+        total_volume_ml: { type: [number, "null"] }
+        total_weight_g: { type: [number, "null"] }
+        sugar_level: { type: string }
+        reference_availability: { type: string }
+        lifecycle_status: { type: string, enum: [ACTIVE, INACTIVE] }
+        pricing: { $ref: "#/components/schemas/PriceResolution" }
+
+    ProductDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProductSummary"
+        - type: object
+          properties:
+            source_name: { type: string }
+            brand_raw: { type: [string, "null"] }
+            source_url: { type: [string, "null"] }
+            description: { type: [string, "null"] }
+            selling_unit: { type: string }
+            measurement_dimension: { type: string }
+            flavor: { type: string }
+            milk_processing: { type: string }
+            normalization_confidence: { type: string }
+            first_seen_at: { type: string, format: date-time }
+            last_seen_at: { type: string, format: date-time }
+            classification: { $ref: "#/components/schemas/ProductClassification" }
+
+    PaginatedProductsResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ProductSummary" }
+        pagination: { $ref: "#/components/schemas/PaginationMeta" }
+
+    ProductFacetsResponse:
+      type: object
+      required: [brands, package_types, sugar_levels]
+      properties:
+        brands:
+          type: array
+          items:
+            type: object
+            properties:
+              value: { type: string }
+              count: { type: integer }
+        package_types:
+          type: array
+          items:
+            type: object
+            properties:
+              value: { type: string }
+              count: { type: integer }
+        sugar_levels:
+          type: array
+          items:
+            type: object
+            properties:
+              value: { type: string }
+              count: { type: integer }
+        min_price_vnd: { type: [integer, "null"] }
+        max_price_vnd: { type: [integer, "null"] }
+
+    PriceHistoryResponse:
+      type: object
+      required: [product_id, retention_months, cutoff_at, events]
+      properties:
+        product_id: { type: integer }
+        retention_months: { type: integer, example: 12 }
+        cutoff_at: { type: string, format: date-time }
+        current_reference_price_vnd: { type: [integer, "null"] }
+        events:
+          type: array
+          items:
+            type: object
+            required: [id, event_type, price_vnd, observed_at, sync_run_id]
+            properties:
+              id: { type: integer }
+              event_type: { type: string, enum: [initial, change] }
+              price_vnd: { type: integer }
+              previous_price_vnd: { type: [integer, "null"] }
+              delta_vnd: { type: [integer, "null"] }
+              observed_at: { type: string, format: date-time }
+              sync_run_id: { type: integer }
+
+    ManualBranchPrice:
+      type: object
+      required: [id, product_id, branch_id, price_vnd, observed_at, is_stale]
+      properties:
+        id: { type: integer }
+        product_id: { type: integer }
+        branch_id: { type: integer }
+        price_vnd: { type: integer, minimum: 0 }
+        note: { type: [string, "null"] }
+        observed_at: { type: string, format: date-time }
+        is_stale: { type: boolean }
+
+    ManualBranchPriceUpsertRequest:
+      type: object
+      required: [price_vnd]
+      properties:
+        price_vnd: { type: integer, minimum: 0 }
+        note: { type: [string, "null"], maxLength: 200 }
+        observed_at: { type: [string, "null"], format: date-time }
+
+    ShoppingListSummary:
+      type: object
+      required:
+        - id
+        - name
+        - branch_id
+        - status
+        - total_item_count
+        - collected_item_count
+        - known_estimated_subtotal_vnd
+        - unknown_price_item_count
+        - is_estimated_total_complete
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        branch_id: { type: integer }
+        branch_name: { type: string }
+        status: { type: string, enum: [DRAFT, SHOPPING, COMPLETED] }
+        total_item_count: { type: integer }
+        collected_item_count: { type: integer }
+        known_estimated_subtotal_vnd: { type: integer }
+        unknown_price_item_count: { type: integer }
+        is_estimated_total_complete: { type: boolean }
+        started_at: { type: [string, "null"], format: date-time }
+        completed_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ShoppingListItem:
+      type: object
+      required:
+        - id
+        - item_type
+        - name_snapshot
+        - quantity_mode
+        - quantity
+        - quantity_scaled
+        - price_source
+        - is_price_manually_edited
+        - is_collected
+      properties:
+        id: { type: integer }
+        product_id: { type: [integer, "null"] }
+        item_type: { type: string, enum: [catalog, manual] }
+        name_snapshot: { type: string }
+        selling_unit_snapshot: { type: [string, "null"] }
+        packaging_snapshot: { type: [string, "null"] }
+        quantity_mode: { type: string, enum: [packaged, weight] }
+        quantity: { type: string, example: "1" }
+        quantity_scaled: { type: integer, example: 1000 }
+        estimated_unit_price_vnd: { type: [integer, "null"] }
+        estimated_line_total_vnd: { type: [integer, "null"] }
+        price_source: { type: string, enum: [manual_branch, reference, manual_item, unknown] }
+        is_price_manually_edited: { type: boolean }
+        is_collected: { type: boolean }
+
+    ShoppingListDetail:
+      allOf:
+        - $ref: "#/components/schemas/ShoppingListSummary"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/ShoppingListItem" }
+
+    PaginatedShoppingListsResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ShoppingListSummary" }
+        pagination: { $ref: "#/components/schemas/PaginationMeta" }
+
+    ShoppingListCreateRequest:
+      type: object
+      required: [name, branch_id]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        branch_id: { type: integer }
+
+    ShoppingListUpdateRequest:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        branch_id: { type: integer }
+
+    ShoppingListItemCreateRequest:
+      type: object
+      required: [item_type, quantity]
+      properties:
+        item_type: { type: string, enum: [catalog, manual] }
+        product_id: { type: [integer, "null"] }
+        name: { type: [string, "null"], maxLength: 255 }
+        selling_unit: { type: [string, "null"], maxLength: 32 }
+        quantity_mode: { type: string, enum: [packaged, weight], default: packaged }
+        quantity: { type: string, example: "1" }
+        estimated_unit_price_vnd: { type: [integer, "null"], minimum: 0 }
+
+    ShoppingListItemUpsertResponse:
+      type: object
+      required: [merged_existing, item]
+      properties:
+        merged_existing: { type: boolean }
+        item: { $ref: "#/components/schemas/ShoppingListItem" }
+
+    ShoppingListItemUpdateRequest:
+      type: object
+      properties:
+        quantity: { type: string }
+        estimated_unit_price_vnd: { type: [integer, "null"], minimum: 0 }
+        is_collected: { type: boolean }
+        name: { type: string, maxLength: 255 }
+        selling_unit: { type: [string, "null"], maxLength: 32 }
+
+    PriceRefreshPreviewResponse:
+      type: object
+      required: [preview_token, changes]
+      properties:
+        preview_token: { type: string }
+        changes:
+          type: array
+          items:
+            type: object
+            required:
+              - item_id
+              - product_id
+              - name_snapshot
+              - existing_price_source
+              - proposed_price_source
+              - is_price_manually_edited
+              - skipped_by_default
+            properties:
+              item_id: { type: integer }
+              product_id: { type: integer }
+              name_snapshot: { type: string }
+              existing_price_vnd: { type: [integer, "null"] }
+              proposed_price_vnd: { type: [integer, "null"] }
+              price_delta_vnd: { type: [integer, "null"] }
+              existing_price_source: { type: string }
+              proposed_price_source: { type: string }
+              is_price_manually_edited: { type: boolean }
+              skipped_by_default: { type: boolean }
+
+    PriceRefreshApplyRequest:
+      type: object
+      required: [preview_token]
+      properties:
+        preview_token: { type: string }
+        include_item_ids:
+          type: [array, "null"]
+          items: { type: integer }
+
+    SyncRun:
+      type: object
+      required:
+        - id
+        - provider_id
+        - trigger_type
+        - execution_status
+        - feed_quality
+        - started_at
+        - raw_record_count
+        - unique_product_count
+        - duplicate_record_count
+        - conflict_count
+        - retention_status
+      properties:
+        id: { type: integer }
+        provider_id: { type: integer }
+        trigger_type: { type: string, enum: [manual] }
+        execution_status: { type: string, enum: [RUNNING, SUCCESS, SUCCESS_WITH_WARNINGS, FAILED] }
+        feed_quality: { type: string, enum: [UNASSESSED, VALID, SUSPICIOUS_COUNT, INVALID] }
+        current_stage: { type: [string, "null"] }
+        started_at: { type: string, format: date-time }
+        completed_at: { type: [string, "null"], format: date-time }
+        baseline_unique_count: { type: [integer, "null"] }
+        raw_record_count: { type: integer }
+        unique_product_count: { type: integer }
+        duplicate_record_count: { type: integer }
+        new_product_count: { type: integer }
+        updated_product_count: { type: integer }
+        price_change_count: { type: integer }
+        conflict_count: { type: integer }
+        missing_product_count: { type: integer }
+        warning_count: { type: integer }
+        error_code: { type: [string, "null"] }
+        error_summary: { type: [string, "null"] }
+        retention_deleted_count: { type: integer }
+        retention_status: { type: string, enum: [NOT_RUN, COMPLETED, FAILED] }
+
+    PaginatedSyncRunsResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SyncRun" }
+        pagination: { $ref: "#/components/schemas/PaginationMeta" }
+
+    SyncConflict:
+      type: object
+      required: [id, sync_run_id, source_product_id, conflict_field, conflicting_values, resolution_action, created_at]
+      properties:
+        id: { type: integer }
+        sync_run_id: { type: integer }
+        source_product_id: { type: string }
+        product_id: { type: [integer, "null"] }
+        conflict_field: { type: string }
+        conflicting_values: { type: array, items: {} }
+        resolution_action: { type: string, enum: [preserved_existing, set_unknown, merged_non_conflicting] }
+        resolved_value: { type: [string, "null"] }
+        created_at: { type: string, format: date-time }
+
+    PaginatedSyncConflictsResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SyncConflict" }
+        pagination: { $ref: "#/components/schemas/PaginationMeta" }
+
+    AppSettings:
+      type: object
+      required: [show_remote_images, default_catalog_sort, updated_at]
+      properties:
+        default_branch_id: { type: [integer, "null"] }
+        show_remote_images: { type: boolean }
+        default_catalog_sort: { type: string }
+        updated_at: { type: string, format: date-time }
+
+    AppSettingsUpdateRequest:
+      type: object
+      properties:
+        default_branch_id: { type: [integer, "null"] }
+        show_remote_images: { type: boolean }
+        default_catalog_sort:
+          type: string
+          enum: [relevance, price_asc, price_desc, unit_price_liter_asc, unit_price_kg_asc, unit_price_unit_asc]
+
+    DashboardResponse:
+      type: object
+      required: [catalog_summary, active_shopping_lists, quick_categories]
+      properties:
+        selected_branch: { type: [object, "null"] }
+        catalog_summary:
+          type: object
+          required: [active_product_count, missing_from_feed_count]
+          properties:
+            active_product_count: { type: integer }
+            missing_from_feed_count: { type: integer }
+        latest_sync: { type: [object, "null"] }
+        active_shopping_lists:
+          type: array
+          items: { $ref: "#/components/schemas/ShoppingListSummary" }
+        quick_categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              code: { type: string }
+              slug: { type: string }
+              name: { type: string }
+              product_count: { type: integer }

@@ -1,0 +1,29 @@
+{
+  "fixture_type": "synthetic",
+  "sample_branches": [
+    {
+      "storeID": 18,
+      "regionID": 2,
+      "storeBuID": 1,
+      "name": "GO! NHA TRANG",
+      "site_code": 130,
+      "openTime": "08:00",
+      "closeTime": "22:00",
+      "latitude": "12.25625",
+      "longtitude": "109.17026",
+      "address": "Khu đô thị Vĩnh Điềm Trung, Nha Trang, Khánh Hòa"
+    },
+    {
+      "storeID": 21,
+      "regionID": 7,
+      "storeBuID": 1,
+      "name": "GO! AN LẠC",
+      "site_code": 102,
+      "openTime": "08:00",
+      "closeTime": "22:00",
+      "latitude": "10.7305782",
+      "longtitude": "106.6042399",
+      "address": "Phường An Lạc, TP. Hồ Chí Minh"
+    }
+  ]
+}

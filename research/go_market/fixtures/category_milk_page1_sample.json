@@ -1,0 +1,177 @@
+{
+  "source_url": "https://sieuthi-go.vn/bang-san-pham/categories/sua-cac-loai/products-sua-cac-loai-1.html",
+  "name": "Danh Sách Sản Phẩm - Sữa Các Loại - Trang 1",
+  "total_items_on_page": 50,
+  "sample_items": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Product",
+        "name": "Hộp 6 nước yến sào Thiên Hoàng Plus 18% hũ 70ml",
+        "image": "https://goapp-dev-mobileapp.centralretail.com.vn/sale-products/00974868-1.png?v=10",
+        "description": "Hộp 6 nước yến sào Thiên Hoàng Plus 18% hũ 70ml - 24158 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/hop-6-nuoc-yen-sao-thien-hoang-plus-18-hu-70ml-24158-i.224919",
+        "offers": {
+          "@type": "Offer",
+          "price": 169000,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Product",
+        "name": "Sữa chua Dalatmilk có đường 500g",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00410562-1.png?v=9",
+        "description": "Sữa chua Dalatmilk có đường 500g - 31377 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/sua-chua-dalatmilk-co-duong-500g-31377-i.225069",
+        "offers": {
+          "@type": "Offer",
+          "price": 36900,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Product",
+        "name": "Lốc 5 sữa chua men sống Probi dâu 65ml",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00292969-1.png?v=12",
+        "description": "Lốc 5 sữa chua men sống Probi dâu 65ml - 34508 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/loc-5-sua-chua-men-song-probi-dau-65ml-34508-i.64010",
+        "offers": {
+          "@type": "Offer",
+          "price": 24100,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "Product",
+        "name": "Lốc 5 sữa chua men sống Probi dứa 65ml",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00860184-1.png?v=12",
+        "description": "Lốc 5 sữa chua men sống Probi dứa 65ml - 23512 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/loc-5-sua-chua-men-song-probi-dua-65ml-23512-i.64012",
+        "offers": {
+          "@type": "Offer",
+          "price": 24100,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "Product",
+        "name": "Lô 6 sữa đậu nành Fami Canxi hộp 200ml",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00304601-1.png?v=14",
+        "description": "Lô 6 sữa đậu nành Fami Canxi hộp 200ml - 30424 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/lo-6-sua-dau-nanh-fami-canxi-hop-200ml-30424-i.2451",
+        "offers": {
+          "@type": "Offer",
+          "price": 28200,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "Product",
+        "name": "Lô 6 Sữa đậu nành Fami Canxi ít đường hộp 200ml",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00871186-1.png?v=13",
+        "description": "Lô 6 Sữa đậu nành Fami Canxi ít đường hộp 200ml - 30509 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/lo-6-sua-dau-nanh-fami-canxi-it-duong-hop-200ml-30509-i.66793",
+        "offers": {
+          "@type": "Offer",
+          "price": 28200,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "item": {
+        "@type": "Product",
+        "name": "Bột ngũ cốc Nutifood Värna đông trùng hạ thảo 400g",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/01258104-1.png?v=6",
+        "description": "Bột ngũ cốc Nutifood Värna đông trùng hạ thảo 400g - 16014 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/bot-ngu-coc-nutifood-vrna-dong-trung-ha-thao-400g-16014-i.951551",
+        "offers": {
+          "@type": "Offer",
+          "price": 107400,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "item": {
+        "@type": "Product",
+        "name": "Phô mai Gouda Bottega Zelachi 100g",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/00000001-0.png?v=10",
+        "description": "Phô mai Gouda Bottega Zelachi 100g - 12004 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/pho-mai-gouda-bottega-zelachi-100g-12004-i.66052",
+        "offers": {
+          "@type": "Offer",
+          "price": 62300,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "item": {
+        "@type": "Product",
+        "name": "Bột ngũ cốc Nutifood Varna tổ yến 500g",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/01258103-1.png?v=6",
+        "description": "Bột ngũ cốc Nutifood Varna tổ yến 500g - 15994 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/bot-ngu-coc-nutifood-varna-to-yen-500g-15994-i.951552",
+        "offers": {
+          "@type": "Offer",
+          "price": 93500,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "item": {
+        "@type": "Product",
+        "name": "Bột ngũ cốc Nutifood Varna Collagen thủy phân 500g",
+        "image": "https://cdn.go-vietnam.vn/thumb/240x240/sale-products/01258102-1.png?v=6",
+        "description": "Bột ngũ cốc Nutifood Varna Collagen thủy phân 500g - 16038 tại Siêu thị GO! - Giá rẻ mỗi ngày",
+        "url": "https://sieuthi-go.vn/product/bot-ngu-coc-nutifood-varna-collagen-thuy-phan-500g-16038-i.951550",
+        "offers": {
+          "@type": "Offer",
+          "price": 79800,
+          "priceCurrency": "VND",
+          "availability": "https://schema.org/InStock"
+        }
+      }
+    }
+  ]
+}

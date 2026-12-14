@@ -1,6 +1,6 @@
 # MarketPlan
 
-Personal Supermarket Shopping Planner designed to help discover supermarket products, filter by detailed attributes, compare prices, organize shopping lists, and plan shopping budgets before visiting physical supermarkets.
+Personal Supermarket Shopping Planner designed to help discover supermarket products, filter by detailed attributes, compare prices, organize shopping lists, and estimate shopping expenses before visiting physical supermarkets.
 
 ## Project Overview
 
@@ -12,7 +12,7 @@ MarketPlan is **not** an e-commerce platform: online ordering, payment processin
 
 - Maintain a simple, maintainable codebase optimized for rapid personal development and minimal infrastructure cost.
 - Normalize product catalog data across supermarket providers for attribute-level filtering and price comparison.
-- Provide a clean, mobile-first Progressive Web App experience for pre-trip shopping list and budget planning.
+- Provide a clean, mobile-first Progressive Web App experience for pre-trip shopping list and estimated cost planning (online-backed in V1.0; offline support deferred to V1.1).
 
 ## Technology Stack
 
@@ -127,6 +127,7 @@ Run `make help` to view all targets and whether each runs `[local]` or `[docker]
 | `make setup` | local | Copy `.env.example` if missing and install backend (`uv`) + frontend (`pnpm`) dependencies |
 | `make dev` | local | Run FastAPI (`--reload`) and Vite dev server concurrently |
 | `make migrate` | local | Run `alembic upgrade head` |
+| `make seed` | local | Run idempotent initial reference data seed (provider, taxonomy, source mappings, settings) |
 | `make test` | local | Run Pytest (backend) and Vitest (frontend) |
 | `make lint` | local | Run Ruff, ESLint, Prettier check, and `vue-tsc` type check |
 | `make format` | local | Format backend (Ruff) and frontend (Prettier) source code |
@@ -172,10 +173,8 @@ cd frontend && pnpm build
 
 ## Current Project Status
 
-**Phase 0 — Project Initialization (Complete)**
+**Phase 05 — Database Implementation & Provider Foundation**
 
-- Monorepo structure, tooling, lockfiles (`uv.lock`, `pnpm-lock.yaml`), and environment configuration initialized.
-- FastAPI backend running with SQLite (foreign keys, busy timeout, WAL mode, verified FTS5 support), Alembic, logging, CORS, and `GET /api/v1/health`.
-- Vue 3 + TypeScript + Vuestic UI + Pinia + Vue Router + PWA frontend displaying live backend health status.
-- Docker multi-stage builds, Nginx reverse proxy, Makefile, and GitLab CI pipeline configured.
-- Business modules (supermarket providers, product catalog, price tracking, shopping lists, budgets) are intentionally not implemented yet.
+- Phases 01–04 completed and approved (Project Initialization, GO! Data Source Research, Approved Requirements Baseline v1.1, Approved Technical Design Baseline v1.2).
+- SQLAlchemy 2.x relational models (12 tables), Alembic migrations (relational schema + FTS5 virtual table), idempotent seed script, service-managed FTS5 infrastructure, and fixture-based GO! provider foundation (`FixtureGoMarketProvider`).
+- Scope strictly follows `BD-01`–`BD-07` (personal use without auth, manual synchronization only, estimated shopping cost only without budget management, GO! Vietnam only in V1.0) and `BLK-01`/`OQ-13` (live GO! production synchronization remains disabled until data usage permission is confirmed).
